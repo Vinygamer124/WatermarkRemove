@@ -1,0 +1,46 @@
+name: Build APK
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Chap nhan license Android SDK
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null || true
+
+      - name: Build APK (ky bang keystore co dinh)
+        run: gradle :app:assembleRelease --no-daemon --stacktrace
+
+      - name: Doi ten APK
+        run: cp app/build/outputs/apk/release/app-release.apk PixVerseRemover.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PixVerseRemover-apk
+          path: PixVerseRemover.apk
+
+      - name: Phat hanh ban 'latest'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete latest -y --cleanup-tag || true
+          gh release create latest PixVerseRemover.apk --title "PixVerse Remover (latest)" --notes "APK build tu commit ${GITHUB_SHA::7}"
