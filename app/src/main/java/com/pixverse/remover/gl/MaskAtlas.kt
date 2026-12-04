@@ -47,7 +47,7 @@ class MaskSpec(
             val name = if (portrait) "mask_34" else "mask_43"
             return cache.getOrPut(name) {
                 val meta = JSONObject(ctx.assets.open("masks/$name.json").bufferedReader().use { it.readText() })
-                val bytes = GZIPInputStream(ctx.assets.open("masks/$name.bin.gz")).use { it.readBytes() }
+                val bytes = GZIPInputStream(ctx.assets.open("masks/$name.dat")).use { it.readBytes() }
                 MaskSpec(
                     meta.getInt("maskW"), meta.getInt("maskH"), meta.getInt("frames"),
                     meta.getInt("x0"), meta.getInt("y0"), meta.getInt("x1"), meta.getInt("y1"), bytes

@@ -19,8 +19,8 @@ for name, w, h in (("mask_34", 768, 1024), ("mask_43", 1024, 768)):
     x0, x1, y0, y1 = int(xs.min()), int(xs.max()), int(ys.min()), int(ys.max())
     crop = (a[:, y0:y1 + 1, x0:x1 + 1].astype(np.uint8) * 255)
     os.makedirs(OUT, exist_ok=True)
-    with gzip.open(os.path.join(OUT, name + ".bin.gz"), "wb", 9) as f: f.write(crop.tobytes())
+    with gzip.open(os.path.join(OUT, name + ".dat"), "wb", 9) as f: f.write(crop.tobytes())
     meta = dict(maskW=w, maskH=h, frames=int(a.shape[0]), x0=x0, y0=y0, x1=x1, y1=y1,
                 hasFrames=[bool(a[i].any()) for i in range(a.shape[0])].count(True))
     json.dump(meta, open(os.path.join(OUT, name + ".json"), "w"))
-    print(name, meta, "bytes", os.path.getsize(os.path.join(OUT, name + ".bin.gz")))
+    print(name, meta, "bytes", os.path.getsize(os.path.join(OUT, name + ".dat")))
