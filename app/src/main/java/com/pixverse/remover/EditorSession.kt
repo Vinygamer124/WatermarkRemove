@@ -170,7 +170,7 @@ class EditorSession(
         }
     }
 
-    fun setGrow(v: Int) { grow = v; requestRebuild() }
+    fun updateGrow(v: Int) { grow = v; requestRebuild() }
 
     // ------------------------------------------------------------------ MobileSAM
     private suspend fun ensureSam(): MobileSam? {

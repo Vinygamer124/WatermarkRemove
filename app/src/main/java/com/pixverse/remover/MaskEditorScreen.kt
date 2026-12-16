@@ -68,7 +68,7 @@ fun MaskEditorScreen(vm: MainViewModel, ed: EditorSession) {
                 ToolChip(ed, Tool.SAM_BOX, R.string.tool_sam_box)
             }
             LabeledSlider(R.string.brush_size, ed.brush, 0.008f..0.15f) { ed.brush = it }
-            LabeledSlider(R.string.sam_grow, ed.grow.toFloat(), 0f..60f) { ed.setGrow(it.roundToInt()) }
+            LabeledSlider(R.string.sam_grow, ed.grow.toFloat(), 0f..60f) { ed.updateGrow(it.roundToInt()) }
             LabeledSlider(R.string.frame_pos, ed.framePos, 0f..1f, onFinished = { scope.launch { ed.loadFrame() } }) { ed.framePos = it }
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
                 OutlinedButton(enabled = ed.canUndo || ed.hasCandidate || ed.points.isNotEmpty(), onClick = { ed.undoLast() }) { Text(stringResource(R.string.undo)) }
