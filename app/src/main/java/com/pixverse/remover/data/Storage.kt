@@ -10,13 +10,14 @@ import android.net.Uri
 import android.os.Build
 import android.provider.DocumentsContract
 import android.provider.MediaStore
+import com.pixverse.remover.R
 import com.pixverse.remover.core.Mp4TimePatcher
 import java.io.File
 import java.io.RandomAccessFile
 import kotlin.math.abs
 
 object Storage {
-    /** Thu muc tam rieng cua app (khong phai cache, he thong khong tu xoa). */
+    /** App-private temp folder (not the cache dir, so the system does not clear it). */
     fun tempDir(ctx: Context): File {
         val base = ctx.getExternalFilesDir(null) ?: ctx.filesDir
         return File(base, "temp").apply { mkdirs() }
@@ -77,24 +78,24 @@ object Storage {
         return name to mod
     }
 
-    /** Doc thong tin video, quyet dinh ho tro (chi 3:4 va 4:3, khong xoay). */
+    /** Reads video info. Videos are always accepted (except unreadable/rotated/too short); the built-in template only applies to 3:4 / 4:3. */
     fun probe(ctx: Context, id: Int, f: Found): VideoItem {
-        fun skipped(msg: String, w: Int = 0, h: Int = 0) = VideoItem(
+        fun skipped(msg: UiText, w: Int = 0, h: Int = 0) = VideoItem(
             id, f.uri, f.name, w, h, 0, 0, 0, 0, f.lastModified, false, null, Status.SKIPPED, message = msg
         )
         val r = MediaMetadataRetriever()
         try {
             r.setDataSource(ctx, f.uri)
-            val w = r.extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_WIDTH)?.toIntOrNull() ?: return skipped("Khong doc duoc video")
-            val h = r.extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_HEIGHT)?.toIntOrNull() ?: return skipped("Khong doc duoc video")
+            val w = r.extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_WIDTH)?.toIntOrNull() ?: return skipped(UiText.res(R.string.err_cant_read))
+            val h = r.extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_HEIGHT)?.toIntOrNull() ?: return skipped(UiText.res(R.string.err_cant_read))
             val rot = r.extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_ROTATION)?.toIntOrNull() ?: 0
             val dur = r.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION)?.toLongOrNull() ?: 0L
-            if (rot != 0) return skipped("Video co metadata xoay ($rot°)", w, h)
+            if (rot != 0) return skipped(UiText.res(R.string.err_rotation, rot), w, h)
             val ratio = w.toDouble() / h
             val portrait = abs(ratio - 0.75) < 0.02
             val landscape = abs(ratio - 4.0 / 3.0) < 0.03
-            if (!portrait && !landscape) return skipped("Ti le $w×$h khong phai 3:4 / 4:3", w, h)
-            // dem frame + bitrate
+            val templateOk = portrait || landscape
+            // count frames + bitrate
             var frames = 0; var fps = 0; var bitrate = 0
             val ex = MediaExtractor()
             try {
@@ -110,14 +111,16 @@ object Storage {
                 }
                 while (ex.sampleTime >= 0) { frames++; if (!ex.advance()) break }
             } finally { ex.release() }
-            if (frames < 2) return skipped("Video qua ngan", w, h)
+            if (frames < 2) return skipped(UiText.res(R.string.err_too_short), w, h)
             if (dur > 0 && fps <= 0) fps = Math.round(frames * 1000f / dur)
             if (fps !in 1..120) fps = 24
             if (bitrate <= 0) bitrate = r.extractMetadata(MediaMetadataRetriever.METADATA_KEY_BITRATE)?.toIntOrNull() ?: 4_000_000
             val loc = parseLocation(r.extractMetadata(MediaMetadataRetriever.METADATA_KEY_LOCATION))
-            return VideoItem(id, f.uri, f.name, w, h, fps, bitrate, frames, dur, f.lastModified, portrait, loc, Status.PENDING)
+            return VideoItem(id, f.uri, f.name, w, h, fps, bitrate, frames, dur, f.lastModified, portrait, loc,
+                if (templateOk) Status.PENDING else Status.NEEDS_MASK, templateOk = templateOk,
+                mode = if (templateOk) MaskMode.TEMPLATE else MaskMode.CUSTOM)
         } catch (t: Throwable) {
-            return skipped("Loi doc video: ${t.message}")
+            return skipped(UiText.res(R.string.err_read, t.message ?: t.javaClass.simpleName))
         } finally { try { r.release() } catch (_: Throwable) {} }
     }
 
@@ -146,7 +149,7 @@ object Storage {
     /** Ghi de noi dung file goc (cung URI => giu ten + vi tri). */
     fun overwrite(ctx: Context, target: Uri, tmp: File) {
         try {
-            val os = ctx.contentResolver.openOutputStream(target, "wt") ?: throw java.io.IOException("Khong mo duoc file de ghi")
+            val os = ctx.contentResolver.openOutputStream(target, "wt") ?: throw java.io.IOException("Cannot open file for writing")
             os.use { out -> tmp.inputStream().use { it.copyTo(out, 1 shl 16) } }
         } catch (e: SecurityException) {
             throw toGrant(ctx, target) ?: e

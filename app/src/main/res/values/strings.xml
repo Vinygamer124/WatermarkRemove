@@ -1,3 +1,119 @@
 <resources>
-    <string name="app_name">PixVerse Remover</string>
+    <string name="app_name">Watermark Remove</string>
+    <string name="lang_name">English</string>
+    <string name="language">Language</string>
+    <string name="lang_system">System</string>
+
+    <!-- list screen -->
+    <string name="subtitle">Template mode only handles 3:4 and 4:3 videos. Any other ratio needs a custom mask.</string>
+    <string name="battery_hint">For stable background processing, disable battery optimization for this app.</string>
+    <string name="battery_btn">Disable battery optimization</string>
+    <string name="pick_folder">Pick folder</string>
+    <string name="pick_videos">Pick videos</string>
+    <string name="export_hevc">Export HEVC (H.265)</string>
+    <string name="engine_title">Inpainting engine</string>
+    <string name="engine_builtin">Built-in (temporal, no model)</string>
+    <string name="engine_hint">Template masks and custom masks both work with every engine.</string>
+    <string name="models_btn">Models</string>
+    <string name="summary_fmt">%1$d videos · %2$d ready · %3$d need a mask</string>
+    <string name="start">Start</string>
+    <string name="stop">Stop</string>
+    <string name="review_confirm">Review &amp; confirm</string>
+    <string name="clear_list">Clear list</string>
+    <string name="finished">Finished.</string>
+    <string name="notice_no_video">No video found</string>
+    <string name="notice_scan_error">Scan error: %1$s</string>
+    <string name="notice_stopped">Stopped</string>
+    <string name="notice_model_missing">The selected model is not installed. Open Models to download or import it.</string>
+
+    <!-- item rows -->
+    <string name="st_pending_template">Waiting · %1$d×%2$d · template %3$s</string>
+    <string name="st_pending_custom">Waiting · %1$d×%2$d · custom mask</string>
+    <string name="st_processing">Processing %1$d%%</string>
+    <string name="st_done">Processed – waiting for confirmation</string>
+    <string name="st_failed">Error: %1$s</string>
+    <string name="st_needs_mask">No template for %1$d×%2$d – tap to draw a mask</string>
+    <string name="st_skipped">Skipped: %1$s</string>
+    <string name="st_replaced">Replaced</string>
+    <string name="st_kept">Original kept</string>
+    <string name="tap_to_edit">Tap to choose mask</string>
+    <string name="mode_template">Template</string>
+    <string name="mode_custom">Custom mask</string>
+
+    <!-- review -->
+    <string name="viewing_original">Viewing: ORIGINAL</string>
+    <string name="viewing_cleaned">Viewing: WATERMARK REMOVED</string>
+    <string name="see_cleaned">Show cleaned</string>
+    <string name="compare_original">Compare original</string>
+    <string name="replace_this">Replace this video</string>
+    <string name="prev">Previous</string>
+    <string name="next">Next</string>
+    <string name="back">Back</string>
+    <string name="confirm_replace">Confirm: replace %1$d/%2$d originals</string>
+    <string name="review_title">%1$d/%2$d · %3$s</string>
+
+    <!-- mask editor -->
+    <string name="editor_title">Mask for %1$s</string>
+    <string name="mask_source">Mask source</string>
+    <string name="tool_brush">Draw</string>
+    <string name="tool_eraser">Eraser</string>
+    <string name="tool_sam_add">SAM +</string>
+    <string name="tool_sam_sub">SAM −</string>
+    <string name="tool_sam_box">SAM box</string>
+    <string name="brush_size">Brush size</string>
+    <string name="sam_grow">Expand SAM mask</string>
+    <string name="feather">Edge softness</string>
+    <string name="frame_pos">Preview frame</string>
+    <string name="add_selection">Add selection</string>
+    <string name="undo">Undo</string>
+    <string name="clear_mask">Clear</string>
+    <string name="done">Done</string>
+    <string name="apply_all">Apply to all similar videos</string>
+    <string name="applied_all">Copied the mask to %1$d videos</string>
+    <string name="sam_missing">MobileSAM is not installed. Open Models to download it.</string>
+    <string name="sam_encoding">Analyzing frame…</string>
+    <string name="sam_error">SAM error: %1$s</string>
+    <string name="mask_empty">Draw or select an area first.</string>
+    <string name="zoom_hint">Two fingers: zoom / move</string>
+    <string name="mask_covers">Mask covers %1$d%% of the frame</string>
+
+    <!-- models -->
+    <string name="models_title">ONNX models</string>
+    <string name="model_installed">Installed</string>
+    <string name="model_not_installed">Not installed</string>
+    <string name="model_download">Download</string>
+    <string name="model_import">Import .onnx</string>
+    <string name="model_delete">Delete</string>
+    <string name="model_downloading">Downloading %1$d%%</string>
+    <string name="model_download_error">Download failed: %1$s</string>
+    <string name="model_import_error">Import failed: %1$s</string>
+    <string name="model_mobilesam">MobileSAM (select area)</string>
+    <string name="model_migan">MI-GAN (fast inpainting)</string>
+    <string name="model_lama">LaMa (high quality, slower)</string>
+    <string name="model_custom">Imported models</string>
+    <string name="model_import_hint">Any ONNX inpainting model with an image input and a mask input works (MI-GAN, LaMa, …). The input size, data type and mask polarity are detected automatically.</string>
+    <string name="model_sam_import_hint">MobileSAM needs two files: the image encoder and the mask decoder.</string>
+    <string name="import_sam_encoder">Import SAM encoder</string>
+    <string name="import_sam_decoder">Import SAM decoder</string>
+    <string name="close">Close</string>
+
+    <!-- service -->
+    <string name="svc_channel">Video processing</string>
+    <string name="svc_preparing">Preparing…</string>
+    <string name="svc_done">Done! Open the app to review and confirm.</string>
+    <string name="svc_stopped">Stopped</string>
+
+    <!-- errors -->
+    <string name="err_cancelled">Cancelled</string>
+    <string name="err_too_short">Video too short</string>
+    <string name="err_no_track">No video track</string>
+    <string name="err_cant_read">Cannot read video</string>
+    <string name="err_rotation">Video has rotation metadata (%1$d°)</string>
+    <string name="err_ratio">Ratio %1$d×%2$d is not 3:4 / 4:3</string>
+    <string name="err_read">Read error: %1$s</string>
+    <string name="err_replace">Replace failed: %1$s</string>
+    <string name="err_no_write">No write permission</string>
+    <string name="err_no_grant">Write permission not granted</string>
+    <string name="err_empty_mask">The mask is empty</string>
+    <string name="err_model_io">Unsupported model inputs/outputs: %1$s</string>
 </resources>

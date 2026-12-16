@@ -36,7 +36,7 @@ class FrameDecoder(ctx: Context, uri: Uri) {
             val f = extractor.getTrackFormat(i)
             if ((f.getString(MediaFormat.KEY_MIME) ?: "").startsWith("video/")) { track = i; fmt = f; break }
         }
-        if (track < 0 || fmt == null) throw IllegalStateException("Khong co track video")
+        if (track < 0 || fmt == null) throw IllegalStateException("No video track")
         extractor.selectTrack(track)
         codec = MediaCodec.createDecoderByType(fmt.getString(MediaFormat.KEY_MIME)!!)
         codec.configure(fmt, surface, null, 0)
@@ -77,7 +77,7 @@ class FrameDecoder(ctx: Context, uri: Uri) {
                 if (eos) return -1
                 idle = 0
             } else {
-                if (++idle > 3000) throw IllegalStateException("Decoder bi treo")
+                if (++idle > 3000) throw IllegalStateException("Decoder stalled")
             }
         }
     }
@@ -87,7 +87,7 @@ class FrameDecoder(ctx: Context, uri: Uri) {
             val end = System.currentTimeMillis() + 5000
             while (!frameReady) {
                 val left = end - System.currentTimeMillis()
-                if (left <= 0) throw IllegalStateException("Timeout cho frame tu decoder")
+                if (left <= 0) throw IllegalStateException("Timed out waiting for decoder frame")
                 lock.wait(left)
             }
             frameReady = false

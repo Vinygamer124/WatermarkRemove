@@ -11,7 +11,8 @@ import java.util.zip.GZIPInputStream
 class MaskSpec(
     val maskW: Int, val maskH: Int, val frames: Int,
     val ux0: Int, val uy0: Int, val ux1: Int, val uy1: Int,
-    val data: ByteArray // frames * aw * ah, 0/255
+    val data: ByteArray, // frames * aw * ah, 0/255
+    val static: Boolean = false // true: the same mask is used for every video frame (custom mask)
 ) {
     val aw get() = ux1 - ux0 + 1
     val ah get() = uy1 - uy0 + 1
@@ -40,6 +41,15 @@ class MaskSpec(
     }
 
     companion object {
+        /** Static user mask (editor resolution, 0/255) -> spec cropped to its bounding box; null if empty. */
+        fun fromCustom(w: Int, h: Int, hard: ByteArray): MaskSpec? {
+            val bb = com.pixverse.remover.core.MaskOps.bbox(hard, w, h) ?: return null
+            val aw = bb[2] - bb[0] + 1; val ah = bb[3] - bb[1] + 1
+            val d = ByteArray(aw * ah)
+            for (y in 0 until ah) System.arraycopy(hard, (bb[1] + y) * w + bb[0], d, y * aw, aw)
+            return MaskSpec(w, h, 1, bb[0], bb[1], bb[2], bb[3], d, static = true)
+        }
+
         private val cache = HashMap<String, MaskSpec>()
 
         @Synchronized

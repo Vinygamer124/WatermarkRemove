@@ -72,9 +72,9 @@ class WatermarkRemover(
 
     private lateinit var enc: VideoEncoder
 
-    fun run(src: Uri, info: VideoInfo, portrait: Boolean, hevc: Boolean, outFile: File) {
+    fun run(src: Uri, info: VideoInfo, portrait: Boolean, hevc: Boolean, outFile: File, customSpec: MaskSpec? = null) {
         W = info.width; H = info.height
-        spec = MaskSpec.load(ctx, portrait)
+        spec = customSpec ?: MaskSpec.load(ctx, portrait)
         computeGeometry(info.frameCount)
 
         val outBitrate = if (hevc) (info.bitrate * 0.9).toInt().coerceIn(1_500_000, 40_000_000)
@@ -95,7 +95,7 @@ class WatermarkRemover(
             var i = 0
             val est = max(1, info.frameCount)
             while (true) {
-                if (isCancelled()) throw CancellationException("Da huy")
+                if (isCancelled()) throw CancellationException("Cancelled")
                 val pts = decA.nextFrame()
                 if (pts < 0) break
                 val layer = i % C
@@ -109,9 +109,9 @@ class WatermarkRemover(
                 onProgress(min(0.99f, i.toFloat() / est))
             }
             val n = i
-            if (n < 2) throw IllegalStateException("Video qua ngan")
+            if (n < 2) throw IllegalStateException("Video too short")
             for (t in max(0, n - MAX_STEPS) until n) {
-                if (isCancelled()) throw CancellationException("Da huy")
+                if (isCancelled()) throw CancellationException("Cancelled")
                 emit(t, n, decB, egl)
             }
             enc.drain(true)
@@ -149,12 +149,12 @@ class WatermarkRemover(
 
     private fun checkCaps() {
         val ext = GLES30.glGetString(GLES30.GL_EXTENSIONS) ?: ""
-        if (!ext.contains("GL_EXT_color_buffer_float")) throw GlException("GPU thieu GL_EXT_color_buffer_float")
+        if (!ext.contains("GL_EXT_color_buffer_float")) throw GlException("GPU lacks GL_EXT_color_buffer_float")
         val mx = IntArray(1)
         GLES30.glGetIntegerv(GLES30.GL_MAX_ARRAY_TEXTURE_LAYERS, mx, 0)
-        if (mx[0] < C) throw GlException("GPU chi ho tro ${mx[0]} layer (can $C)")
+        if (mx[0] < C) throw GlException("GPU supports only ${mx[0]} array layers (need $C)")
         val bytes = C.toLong() * rw * rh * 14L
-        if (bytes > 1_100_000_000L) throw GlException("Khong du bo nho GPU (${bytes / 1_000_000} MB)")
+        if (bytes > 1_100_000_000L) throw GlException("Not enough GPU memory (${bytes / 1_000_000} MB)")
     }
 
     private fun allocate() {
@@ -208,7 +208,7 @@ class WatermarkRemover(
         val layer = i % C
         pass.toLayer(texMc, layer)
         prog("mask_build").use().t3("uAtlas", 0, atlas)
-            .i1("uFrame", if (i < spec.frames) i else -1)
+            .i1("uFrame", if (spec.static) 0 else if (i < spec.frames) i else -1)
             .i2("uVid", W, H).i2("uMaskSize", spec.maskW, spec.maskH)
             .i4("uUnion", spec.ux0, spec.uy0, spec.ux1, spec.uy1)
             .i2("uOrigin", rx0, ry0).i1("uRad", dilateR)
@@ -340,8 +340,8 @@ class WatermarkRemover(
 
     private fun emit(t: Int, nKnown: Int, decB: FrameDecoder, egl: EglCore) {
         val pts = decB.nextFrame()
-        if (pts < 0) throw IllegalStateException("Decoder B ket thuc som")
-        val has = t < spec.frames
+        if (pts < 0) throw IllegalStateException("Decoder B ended early")
+        val has = spec.static || t < spec.frames
         if (has) buildTarget(t, nKnown)
         pass.toScreen(W, H)
         prog("oes_full").use().tex("uTex", 0, GLES11Ext.GL_TEXTURE_EXTERNAL_OES, decB.oesTex)

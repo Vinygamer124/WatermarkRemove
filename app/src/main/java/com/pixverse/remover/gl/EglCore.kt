@@ -28,7 +28,7 @@ class EglCore(encoderSurface: Surface) {
         val cfgs = arrayOfNulls<EGLConfig>(1)
         val num = IntArray(1)
         if (!EGL14.eglChooseConfig(display, attribs, 0, cfgs, 0, 1, num, 0) || num[0] == 0)
-            throw GlException("Thiet bi khong ho tro OpenGL ES 3.0 recordable")
+            throw GlException("Device does not support recordable OpenGL ES 3.0")
         val ctxAttr = intArrayOf(EGL14.EGL_CONTEXT_CLIENT_VERSION, 3, EGL14.EGL_NONE)
         context = EGL14.eglCreateContext(display, cfgs[0], EGL14.EGL_NO_CONTEXT, ctxAttr, 0)
         if (context == EGL14.EGL_NO_CONTEXT) throw GlException("eglCreateContext ES3")

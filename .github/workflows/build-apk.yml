@@ -31,16 +31,16 @@ jobs:
         run: gradle :app:assembleRelease --no-daemon --stacktrace
 
       - name: Doi ten APK
-        run: cp app/build/outputs/apk/release/app-release.apk PixVerseRemover.apk
+        run: cp app/build/outputs/apk/release/app-release.apk WatermarkRemove.apk
 
       - uses: actions/upload-artifact@v4
         with:
-          name: PixVerseRemover-apk
-          path: PixVerseRemover.apk
+          name: WatermarkRemove-apk
+          path: WatermarkRemove.apk
 
       - name: Phat hanh ban 'latest'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release delete latest -y --cleanup-tag || true
-          gh release create latest PixVerseRemover.apk --title "PixVerse Remover (latest)" --notes "APK build tu commit ${GITHUB_SHA::7}"
+          gh release create latest WatermarkRemove.apk --title "Watermark Remove (latest)" --notes "APK build tu commit ${GITHUB_SHA::7}"

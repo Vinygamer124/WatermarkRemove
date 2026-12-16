@@ -65,7 +65,7 @@ class VideoEncoder(
             when {
                 oi == MediaCodec.INFO_TRY_AGAIN_LATER -> {
                     if (!eos) return
-                    if (++tries > 500) throw IllegalStateException("Encoder khong ket thuc")
+                    if (++tries > 500) throw IllegalStateException("Encoder did not finish")
                 }
                 oi == MediaCodec.INFO_OUTPUT_FORMAT_CHANGED -> {
                     videoTrack = muxer.addTrack(codec.outputFormat)
